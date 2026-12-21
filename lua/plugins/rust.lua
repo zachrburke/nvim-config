@@ -12,6 +12,11 @@ return {
         lazy = false,
         init = function()
             vim.g.rustaceanvim = {
+                tools = {
+                    executor = require('rexterm').executor,
+                    test_executor = require('rexterm').executor,
+                    crate_test_executor = require('rexterm').executor,
+                },
                 server = {
                     settings = {
                         ['rust-analyzer'] = {

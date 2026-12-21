@@ -20,7 +20,7 @@ return {
             end,
         })
 
-        -- Keymap to format current buffer
-        vim.keymap.set('n', '<leader>f', vim.lsp.buf.format, { desc = "Format buffer" })
+        -- Format keymap (<leader>f) is defined in lsp-config.lua so it can
+        -- filter to prefer biome over prettier when both are attached.
     end,
 }

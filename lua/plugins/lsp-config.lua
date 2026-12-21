@@ -50,7 +50,29 @@ return {
             vim.keymap.set("n", "<leader>ca", vim.lsp.buf.code_action, {})
             vim.keymap.set("n", "<leader>nn", vim.lsp.buf.rename, {})
             vim.keymap.set('n', '<leader>e', vim.diagnostic.open_float, {})
-            vim.keymap.set({"n", "v"}, "<leader>f", vim.lsp.buf.format, {})
+            -- Prefer biome for formatting when it's attached; otherwise let any
+            -- other formatting-capable client (e.g. prettier via none-ls) run.
+            -- Without this filter, vim.lsp.buf.format() runs ALL attached
+            -- formatters in sequence and they fight over the result.
+            local function lsp_format()
+                local biome_attached = false
+                for _, client in ipairs(vim.lsp.get_clients({ bufnr = 0 })) do
+                    if client.name == "biome" then
+                        biome_attached = true
+                        break
+                    end
+                end
+                vim.lsp.buf.format({
+                    async = false,
+                    filter = function(client)
+                        if biome_attached then
+                            return client.name == "biome"
+                        end
+                        return true
+                    end,
+                })
+            end
+            vim.keymap.set({ "n", "v" }, "<leader>f", lsp_format, { desc = "Format buffer (prefer biome)" })
             vim.keymap.set('n', '<leader>q', vim.diagnostic.setqflist, {})
             vim.keymap.set('n', '<leader>qe', function() vim.diagnostic.setqflist({severity = vim.diagnostic.severity.ERROR}) end, {})
             vim.keymap.set("i", "<C-k>", vim.lsp.buf.signature_help, {})

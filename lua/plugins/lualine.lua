@@ -13,6 +13,13 @@ return {
           {
             "filename",
             path = 4, -- parent dir + filename
+            symbols = { modified = " ●", readonly = " ", unnamed = "[No Name]" },
+            -- turn the filename red + bold while there are unsaved changes
+            color = function()
+              if vim.bo.modified then
+                return { fg = "#ff5f5f", gui = "bold" }
+              end
+            end,
           },
         },
         lualine_x = { "filetype" },
